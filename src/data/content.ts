@@ -273,15 +273,6 @@ export interface EventItem {
 
 export const events: EventItem[] = [
   {
-    month: "Nov",
-    day: "28",
-    title: "Encuentro en Burgos",
-    location: "Auditorio Círculo Católico, C/ Concepción s/n, Burgos · 18:00h",
-    spots: "Película Jesús de Nazaret y música en directo",
-    image: "/images/events/encuentro-burgos.jpg",
-    reserveUrl: "/reservar/burgos",
-  },
-  {
     month: "Dic",
     day: "5",
     title: "Costa Rica · El origen de la vida",
@@ -314,6 +305,12 @@ export interface PastEvent {
 
 // Fotos y datos de encuentros ya celebrados. Añadir uno nuevo por cada evento pasado.
 export const pastEvents: PastEvent[] = [
+  {
+    title: "Encuentro en Burgos",
+    location: "Auditorio Círculo Católico, C/ Concepción s/n, Burgos",
+    date: "28 de noviembre de 2026",
+    photos: ["/images/eventos-pasados/burgos-circulo/burgos-cartel.jpg"],
+  },
   {
     title: "Encuentro adultos",
     location: "Las Rozas",
