@@ -384,6 +384,12 @@ export interface NewsItem {
 // Añadir aquí cada noticia cuando exista su artículo/destino real (más reciente primero).
 export const news: NewsItem[] = [
   {
+    date: "1 de diciembre de 2026",
+    title: "Encuentros Siloé para ateos y agnósticos: «La gente se sorprende de que les abramos el hogar»",
+    href: "https://www.ewtnnews.com/es/mundo/espana/encuentros-siloe-ateos-agnosticos-hogar",
+    source: "EWTN News",
+  },
+  {
     date: "24 de octubre de 2026",
     title: "Nyt apostolat for ateister og agnostikere vinder frem i Spanien",
     href: "https://ewtn.dk/2026/10/24/encuentros-siloe-ateister-agnostikere-spanien/",
