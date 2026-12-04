@@ -32,7 +32,7 @@ const EVENTOS = {
     banner: 'https://encuentrossiloe.org/images/email/costarica-banner.jpg', // cabecera de los correos
     mapa: 'https://www.google.com/maps/search/?api=1&query=Condominio+Las+Palmas%2C+Costa+Rica',
     resumen: 'ciencia, universo y un origen con sentido, con v\u00eddeo y m\u00fasica en directo',
-    sinDonativo: true, // en Costa Rica no se estila: ningún correo del encuentro invita a donar
+    sinDonativo: true, // en Costa Rica no se estila: tampoco el agradecimiento posterior invita a donar
   },
   jovenes: {
     titulo: 'Encuentro jóvenes',
@@ -371,8 +371,6 @@ function enlaceCancelar_(id, token) {
 
 // Invitación a apoyar (correos de reserva confirmada, plaza liberada y recordatorio).
 const APOYA = SITE + '/apoya';
-const APOYO_TXT = '¿Quieres ayudarnos a llevar los encuentros a más lugares? Puedes hacer un donativo de la cantidad que quieras';
-const APOYO_TXT_PLANO = `\n\n${APOYO_TXT}:\n${APOYA}`;
 
 // Encuentros en una casa (ev.casa): cada uno trae algo para compartir.
 const PICOTEO_TXT = 'El encuentro es en una casa: si puedes, trae algo para picar y compartir entre todos.';
@@ -417,7 +415,7 @@ function contenidoCorreo_(tipo, ev, nombre, plazas, id, token) {
     c.enlaceTxt = 'Si al final no puedes venir, avísanos para dar tu plaza a otra persona:';
     c.enlaceLabel = 'liberar mi plaza';
     c.cierre = '¡Te esperamos!';
-    c.texto = `Hola, ${nombre}:\n\nTe recordamos que mañana es el ${ev.titulo}, con ${plazasTxt_(plazas)} a tu nombre:\n${datosTxt}\nSi al final no puedes venir, avísanos para dar tu plaza a otra persona:\n${baja}\n\n¡Te esperamos!${ev.sinDonativo ? '' : APOYO_TXT_PLANO}${FIRMA}`;
+    c.texto = `Hola, ${nombre}:\n\nTe recordamos que mañana es el ${ev.titulo}, con ${plazasTxt_(plazas)} a tu nombre:\n${datosTxt}\nSi al final no puedes venir, avísanos para dar tu plaza a otra persona:\n${baja}\n\n¡Te esperamos!${FIRMA}`;
   } else {
     const prom = tipo === 'promocionada';
     c.asunto = prom ? `¡Se ha liberado plaza! — ${ev.titulo}` : `Reserva confirmada — ${ev.titulo}`;
@@ -430,7 +428,7 @@ function contenidoCorreo_(tipo, ev, nombre, plazas, id, token) {
     c.enlaceTxt = '¿No puedes venir? Avísanos para dar tu plaza a otra persona:';
     c.enlaceLabel = 'liberar mi plaza';
     c.cierre = 'Un abrazo,';
-    c.texto = `Hola, ${nombre}:\n\n${c.intro}\n${datosTxt}\nSi no puedes venir, avísanos para liberar tu plaza para otra persona:\n${baja}${ev.sinDonativo ? '' : APOYO_TXT_PLANO}${FIRMA}`;
+    c.texto = `Hola, ${nombre}:\n\n${c.intro}\n${datosTxt}\nSi no puedes venir, avísanos para liberar tu plaza para otra persona:\n${baja}${FIRMA}`;
   }
   return c;
 }
@@ -762,14 +760,6 @@ function htmlCorreo_(ev, c) {
   const vivir = ev.resumen
     ? `<tr><td style="padding:20px 40px 4px 40px;font-size:16px;line-height:1.6;color:#1c2530;"><strong style="color:#0f2138;">Qué vas a vivir:</strong> ${esc_(ev.resumen)}.</td></tr>`
     : '';
-  const apoyo = c.apoyo && !ev.sinDonativo
-    ? `<tr><td style="padding:16px 40px 8px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${fondo_('#fbefd6')}"><tr><td ${fondo_('#fbefd6')}padding:22px 24px;">` +
-      `<div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8e6020;">APOYA ESTA MISIÓN</div>` +
-      `<div style="margin:6px 0 16px 0;font-size:16px;line-height:1.6;color:#1c2530;">${esc_(APOYO_TXT)}.</div>` +
-      botonHtml_(APOYA, 'Hacer un donativo', '#d9a356', '#0f2138') +
-      `<div style="margin-top:12px;font-size:13px;line-height:1.5;color:#5b6570;">Aviso: por ahora los donativos no desgravan fiscalmente.</div>` +
-      `</td></tr></table></td></tr>`
-    : '';
   const ig = `<tr><td style="padding:20px 40px 4px 40px;font-size:16px;line-height:1.6;color:#1c2530;"><strong style="color:#0f2138;">Síguenos en Instagram</strong> para estar al día de los próximos encuentros: <a href="https://www.instagram.com/encuentrossiloe" style="color:#1f3a5f;font-weight:700;">@encuentrossiloe</a>.</td></tr>`;
   const enlace = `<tr><td style="padding:20px 40px 0 40px;font-size:14px;line-height:1.6;color:#5b6570;">${esc_(c.enlaceTxt)} <a href="${esc_(c.baja)}" style="color:#1f3a5f;font-weight:700;">${esc_(c.enlaceLabel)}</a>.</td></tr>`;
   return marco_({
@@ -779,7 +769,7 @@ function htmlCorreo_(ev, c) {
     kicker: c.kicker,
     titulo: c.titulo,
     intro: c.intro,
-    bloques: panel + picoteo + vivir + apoyo + ig + enlace,
+    bloques: panel + picoteo + vivir + ig + enlace,
     cierre: esc_(c.cierre) + '<br>Equipo de Encuentros Siloé',
     nota: 'Recibes este correo porque has reservado plaza en encuentrossiloe.org.',
   });
