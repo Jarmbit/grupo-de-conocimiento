@@ -910,36 +910,61 @@ function datosResumen_() {
 }
 
 // Filas de «Contactos» con algo en «Acción pendiente», las que llevan más tiempo esperando primero.
+// Incluye el contexto de cada persona (qué ha pedido, origen, primer contacto, email) y su fila en la hoja.
 function tablaPendiente_(ss, nombre) {
   const sh = ss.getSheetByName(nombre);
   if (!sh) return [];
+  const tz = Session.getScriptTimeZone();
   const datos = sh.getDataRange().getValues();
   const cab = datos[0].map(String);
   const col = (t) => cab.indexOf(t);
   const iNom = col('Nombre'), iAcc = col('Acción pendiente'), iEst = col('Estado'), iFecha = col('Primer contacto'), iTel = col('Teléfono');
+  const iMail = col('Email'), iOri = col('Origen'), iPide = col('Qué ha pedido / reservas');
   if (iNom < 0 || iAcc < 0) return [];
+  const val = (f, i) => (i >= 0 ? String(f[i]).trim() : '');
+  const ahora = Date.now();
   return datos
     .slice(1)
-    .filter((f) => String(f[iAcc]).trim())
-    .map((f) => ({
-      nombre: String(f[iNom]),
-      accion: String(f[iAcc]).trim(),
-      estado: iEst >= 0 ? String(f[iEst]) : '',
-      telefono: iTel >= 0 ? String(f[iTel]) : '',
-      fecha: iFecha >= 0 && f[iFecha] instanceof Date ? f[iFecha].getTime() : 0,
-    }))
+    .map((f, n) => ({ f, fila: n + 2 }))
+    .filter((x) => String(x.f[iAcc]).trim())
+    .map((x) => {
+      const f = x.f;
+      const d = iFecha >= 0 && f[iFecha] instanceof Date ? f[iFecha] : null;
+      return {
+        nombre: String(f[iNom]),
+        accion: String(f[iAcc]).trim(),
+        estado: val(f, iEst),
+        telefono: val(f, iTel),
+        email: val(f, iMail),
+        origen: val(f, iOri),
+        pide: val(f, iPide),
+        primer: d ? Utilities.formatDate(d, tz, 'dd/MM/yyyy') : val(f, iFecha),
+        dias: d ? Math.max(0, Math.floor((ahora - d.getTime()) / 86400000)) : null,
+        fila: x.fila,
+        gid: sh.getSheetId(),
+        fecha: d ? d.getTime() : 0,
+      };
+    })
     .sort((a, b) => a.fecha - b.fecha);
 }
 
 function solicitudesPendientes_(ss) {
   const sh = ss.getSheetByName('Solicitudes');
   if (!sh) return [];
+  const tz = Session.getScriptTimeZone();
   return sh
     .getDataRange()
     .getValues()
     .slice(1)
     .filter((f) => String(f[6]).trim() === 'Pendiente')
-    .map((f) => ({ tipo: String(f[1]), nombre: String(f[2]), email: String(f[3]), mensaje: String(f[5]).slice(0, 160) }));
+    .map((f) => ({
+      fecha: f[0] instanceof Date ? Utilities.formatDate(f[0], tz, 'dd/MM/yyyy HH:mm') : String(f[0]),
+      tipo: String(f[1]),
+      nombre: String(f[2]),
+      email: String(f[3]).trim(),
+      telefono: String(f[4]).trim(),
+      mensaje: String(f[5]).trim().slice(0, 500),
+    }));
 }
 
 function correoResumen_(r) {
@@ -957,13 +982,47 @@ function correoResumen_(r) {
     (secundario ? `<br><span style="color:#5b6570;">${esc_(secundario)}</span>` : '') + `</div>`;
   const vacio = (t) => `<div style="padding:10px 0;font-size:15px;color:#5b6570;">${esc_(t)}</div>`;
 
+  // Detalle ampliado de cada pendiente: contexto para poder actuar desde el correo.
+  const dim = 'color:#5b6570;font-size:14px;line-height:1.5;';
+  const enlace = (href, txt) => '<a href="' + esc_(href) + '" style="color:#1f3a5f;text-decoration:underline;">' + esc_(txt) + '</a>';
+  const fichaUrl = (p, url) => url + '#gid=' + p.gid + '&range=A' + p.fila;
+  const cuanto = (p) => (p.dias === null ? '' : p.dias === 0 ? ' (hoy)' : p.dias === 1 ? ' (hace 1 día)' : ' (hace ' + p.dias + ' días)');
+  const contactoTxt = (p) => [p.origen ? 'vía ' + p.origen : '', p.primer ? 'primer contacto ' + p.primer + cuanto(p) : ''].filter(Boolean).join(' · ');
+  const medios = (x) =>
+    [x.telefono ? '<b>Tel.:</b> ' + enlace('tel:' + x.telefono.replace(/\s+/g, ''), x.telefono) : '', x.email ? '<b>Email:</b> ' + enlace('mailto:' + x.email, x.email) : ''].filter(Boolean).join(' · ');
+  const caja = '<div style="padding:12px 0;border-bottom:1px solid #e3e7ec;font-size:15px;line-height:1.5;color:#1c2530;">';
+  const itemPend = (p, url) =>
+    caja +
+    '<strong style="color:#0f2138;">' + esc_(p.nombre) + '</strong><br>' +
+    '<span style="color:#1c2530;">' + esc_(p.accion) + '</span>' +
+    (p.estado ? '<br><span style="' + dim + '"><b>Estado:</b> ' + esc_(p.estado) + '</span>' : '') +
+    (p.pide ? '<br><span style="' + dim + '"><b>Qué ha pedido:</b> ' + esc_(p.pide) + '</span>' : '') +
+    (contactoTxt(p) ? '<br><span style="' + dim + '"><b>Contacto:</b> ' + esc_(contactoTxt(p)) + '</span>' : '') +
+    (medios(p) ? '<br><span style="' + dim + '">' + medios(p) + '</span>' : '') +
+    '<br><span style="font-size:13px;">' + enlace(fichaUrl(p, url), 'Abrir su ficha en la hoja') + '</span></div>';
+  const itemSol = (s) =>
+    caja +
+    '<strong style="color:#0f2138;">' + esc_(s.tipo + ': ' + s.nombre) + '</strong>' +
+    (s.fecha ? '<br><span style="' + dim + '"><b>Recibida:</b> ' + esc_(s.fecha) + '</span>' : '') +
+    (s.mensaje ? '<br><span style="color:#1c2530;">' + esc_(s.mensaje).replace(/\r?\n/g, '<br>') + '</span>' : '') +
+    (medios(s) ? '<br><span style="' + dim + '">' + medios(s) + '</span>' : '') +
+    '</div>';
+  const textoPend = (p, url) =>
+    ['- ' + p.nombre + ': ' + p.accion, p.estado ? '    Estado: ' + p.estado : '', p.pide ? '    Qué ha pedido: ' + p.pide : '', contactoTxt(p) ? '    Contacto: ' + contactoTxt(p) : '',
+      p.telefono || p.email ? '    ' + [p.telefono ? 'Tel.: ' + p.telefono : '', p.email ? 'Email: ' + p.email : ''].filter(Boolean).join(' · ') : '', '    Ficha: ' + fichaUrl(p, url)]
+      .filter(Boolean).join('\n');
+  const textoSol = (s) =>
+    ['- ' + s.tipo + ': ' + s.nombre, s.fecha ? '    Recibida: ' + s.fecha : '', s.mensaje ? '    ' + s.mensaje.replace(/\r?\n/g, ' ') : '',
+      s.telefono || s.email ? '    ' + [s.telefono ? 'Tel.: ' + s.telefono : '', s.email ? 'Email: ' + s.email : ''].filter(Boolean).join(' · ') : '']
+      .filter(Boolean).join('\n');
+
   const lineaEv = (e) => `${mayus_(e.cuando)} · ${e.ocupadas} de ${e.capacidad} plazas${e.espera ? ` · ${e.espera} en lista de espera` : ''}`;
   const lineaPend = (p) => [p.estado, p.telefono].filter(Boolean).join(' · ');
 
   const bloques =
     seccion(`PRÓXIMOS ENCUENTROS (${DIAS_PROXIMOS} DÍAS)`, r.proximos.length ? r.proximos.map((e) => item(e.titulo, lineaEv(e))).join('') : vacio('No hay encuentros en los próximos días.')) +
-    seccion(`ACCIONES PENDIENTES (${r.pendientes.length})`, r.pendientes.length ? r.pendientes.map((p) => item(`${p.nombre}: ${p.accion}`, lineaPend(p))).join('') : vacio('Nada pendiente en «Contactos».')) +
-    (r.solicitudes.length ? seccion(`SOLICITUDES DE LA WEB SIN ATENDER (${r.solicitudes.length})`, r.solicitudes.map((s) => item(`${s.tipo}: ${s.nombre}`, [s.email, s.mensaje].filter(Boolean).join(' · '))).join('')) : '') +
+    seccion(`ACCIONES PENDIENTES (${r.pendientes.length})`, r.pendientes.length ? r.pendientes.map((p) => itemPend(p, r.url)).join('') : vacio('Nada pendiente en «Contactos».')) +
+    (r.solicitudes.length ? seccion(`SOLICITUDES DE LA WEB SIN ATENDER (${r.solicitudes.length})`, r.solicitudes.map((s) => itemSol(s)).join('')) : '') +
     seccion('RESERVAS DE LAS ÚLTIMAS 24 H', r.nuevas.length ? r.nuevas.map((n) => item(`${n.nombre} · ${plazasTxt_(n.plazas)}`, `${n.evento} · ${n.estado}`)).join('') : vacio('Ninguna reserva nueva.')) +
     `<tr><td style="padding:28px 40px 0 40px;">${botonHtml_(r.url, 'Abrir la hoja')}</td></tr>`;
 
@@ -982,10 +1041,10 @@ function correoResumen_(r) {
   r.proximos.forEach((e) => t.push(`- ${e.titulo}: ${lineaEv(e)}`));
   if (!r.proximos.length) t.push('- Ninguno');
   t.push('', `ACCIONES PENDIENTES (${r.pendientes.length})`);
-  r.pendientes.forEach((p) => t.push(`- ${p.nombre}: ${p.accion}${lineaPend(p) ? ' (' + lineaPend(p) + ')' : ''}`));
+  r.pendientes.forEach((p) => t.push(textoPend(p, r.url)));
   if (r.solicitudes.length) {
     t.push('', `SOLICITUDES DE LA WEB SIN ATENDER (${r.solicitudes.length})`);
-    r.solicitudes.forEach((s) => t.push(`- ${s.tipo}: ${s.nombre} <${s.email}>`));
+    r.solicitudes.forEach((s) => t.push(textoSol(s)));
   }
   t.push('', 'RESERVAS DE LAS ÚLTIMAS 24 H');
   r.nuevas.forEach((n) => t.push(`- ${n.nombre} · ${plazasTxt_(n.plazas)} · ${n.evento} · ${n.estado}`));
