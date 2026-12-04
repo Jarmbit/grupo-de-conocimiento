@@ -32,6 +32,7 @@ const EVENTOS = {
     banner: 'https://encuentrossiloe.org/images/email/costarica-banner.jpg', // cabecera de los correos
     mapa: 'https://www.google.com/maps/search/?api=1&query=Condominio+Las+Palmas%2C+Costa+Rica',
     resumen: 'ciencia, universo y un origen con sentido, con v\u00eddeo y m\u00fasica en directo',
+    sinDonativo: true, // en Costa Rica no se estila: los correos de reserva no invitan a donar
   },
   jovenes: {
     titulo: 'Encuentro jóvenes',
@@ -416,7 +417,7 @@ function contenidoCorreo_(tipo, ev, nombre, plazas, id, token) {
     c.enlaceTxt = 'Si al final no puedes venir, avísanos para dar tu plaza a otra persona:';
     c.enlaceLabel = 'liberar mi plaza';
     c.cierre = '¡Te esperamos!';
-    c.texto = `Hola, ${nombre}:\n\nTe recordamos que mañana es el ${ev.titulo}, con ${plazasTxt_(plazas)} a tu nombre:\n${datosTxt}\nSi al final no puedes venir, avísanos para dar tu plaza a otra persona:\n${baja}\n\n¡Te esperamos!${APOYO_TXT_PLANO}${FIRMA}`;
+    c.texto = `Hola, ${nombre}:\n\nTe recordamos que mañana es el ${ev.titulo}, con ${plazasTxt_(plazas)} a tu nombre:\n${datosTxt}\nSi al final no puedes venir, avísanos para dar tu plaza a otra persona:\n${baja}\n\n¡Te esperamos!${ev.sinDonativo ? '' : APOYO_TXT_PLANO}${FIRMA}`;
   } else {
     const prom = tipo === 'promocionada';
     c.asunto = prom ? `¡Se ha liberado plaza! — ${ev.titulo}` : `Reserva confirmada — ${ev.titulo}`;
@@ -429,7 +430,7 @@ function contenidoCorreo_(tipo, ev, nombre, plazas, id, token) {
     c.enlaceTxt = '¿No puedes venir? Avísanos para dar tu plaza a otra persona:';
     c.enlaceLabel = 'liberar mi plaza';
     c.cierre = 'Un abrazo,';
-    c.texto = `Hola, ${nombre}:\n\n${c.intro}\n${datosTxt}\nSi no puedes venir, avísanos para liberar tu plaza para otra persona:\n${baja}${APOYO_TXT_PLANO}${FIRMA}`;
+    c.texto = `Hola, ${nombre}:\n\n${c.intro}\n${datosTxt}\nSi no puedes venir, avísanos para liberar tu plaza para otra persona:\n${baja}${ev.sinDonativo ? '' : APOYO_TXT_PLANO}${FIRMA}`;
   }
   return c;
 }
@@ -759,7 +760,7 @@ function htmlCorreo_(ev, c) {
   const vivir = ev.resumen
     ? `<tr><td style="padding:20px 40px 4px 40px;font-size:16px;line-height:1.6;color:#1c2530;"><strong style="color:#0f2138;">Qué vas a vivir:</strong> ${esc_(ev.resumen)}.</td></tr>`
     : '';
-  const apoyo = c.apoyo
+  const apoyo = c.apoyo && !ev.sinDonativo
     ? `<tr><td style="padding:16px 40px 8px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${fondo_('#fbefd6')}"><tr><td ${fondo_('#fbefd6')}padding:22px 24px;">` +
       `<div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8e6020;">APOYA ESTA MISIÓN</div>` +
       `<div style="margin:6px 0 16px 0;font-size:16px;line-height:1.6;color:#1c2530;">${esc_(APOYO_TXT)}.</div>` +
