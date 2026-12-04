@@ -32,7 +32,7 @@ const EVENTOS = {
     banner: 'https://encuentrossiloe.org/images/email/costarica-banner.jpg', // cabecera de los correos
     mapa: 'https://www.google.com/maps/search/?api=1&query=Condominio+Las+Palmas%2C+Costa+Rica',
     resumen: 'ciencia, universo y un origen con sentido, con v\u00eddeo y m\u00fasica en directo',
-    sinDonativo: true, // en Costa Rica no se estila: los correos de reserva no invitan a donar
+    sinDonativo: true, // en Costa Rica no se estila: ningún correo del encuentro invita a donar
   },
   jovenes: {
     titulo: 'Encuentro jóvenes',
@@ -443,6 +443,13 @@ function graciasCorreo_(ev, nombre) {
   const ig = 'https://www.instagram.com/encuentrossiloe';
   const asunto = `Gracias por acompañarnos — ${ev.titulo}`;
   const intro = `Gracias de corazón por venir al ${ev.titulo}. Ha sido un regalo compartir este encuentro contigo, y esperamos que sea el comienzo de un camino.`;
+  const apoyoHtml =
+    `<tr><td style="padding:16px 40px 8px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${fondo_('#fbefd6')}"><tr><td ${fondo_('#fbefd6')}padding:22px 24px;">` +
+    `<div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8e6020;">APOYA ESTA MISIÓN</div>` +
+    `<div style="margin:6px 0 16px 0;font-size:16px;line-height:1.6;color:#1c2530;">Si quieres ayudarnos a llevar los encuentros a más lugares, puedes hacer un donativo de la cantidad que quieras.</div>` +
+    botonHtml_(APOYA, 'Hacer un donativo', '#d9a356', '#0f2138') +
+    `<div style="margin-top:12px;font-size:13px;line-height:1.5;color:#5b6570;">Aviso: por ahora los donativos no desgravan fiscalmente.</div>` +
+    `</td></tr></table></td></tr>`;
   const bloques =
     `<tr><td style="padding:20px 40px 8px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${fondo_('#edf0f3')}"><tr><td ${fondo_('#edf0f3')}padding:22px 24px;">` +
     `<div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5b6570;">NOS AYUDARÍA MUCHO</div>` +
@@ -450,12 +457,7 @@ function graciasCorreo_(ev, nombre) {
     botonHtml_(habla, 'Cuéntanos tu experiencia') +
     `</td></tr></table></td></tr>` +
     `<tr><td style="padding:20px 40px 4px 40px;font-size:16px;line-height:1.6;color:#1c2530;"><strong style="color:#0f2138;">¿Y después qué?</strong> El encuentro no termina: puedes seguir caminando con nosotros en el itinerario <a href="${continuidad}" style="color:#1f3a5f;font-weight:700;">«Hijos en el Hijo»</a>.</td></tr>` +
-    `<tr><td style="padding:16px 40px 8px 40px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" ${fondo_('#fbefd6')}"><tr><td ${fondo_('#fbefd6')}padding:22px 24px;">` +
-    `<div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8e6020;">APOYA ESTA MISIÓN</div>` +
-    `<div style="margin:6px 0 16px 0;font-size:16px;line-height:1.6;color:#1c2530;">Si quieres ayudarnos a llevar los encuentros a más lugares, puedes hacer un donativo de la cantidad que quieras.</div>` +
-    botonHtml_(APOYA, 'Hacer un donativo', '#d9a356', '#0f2138') +
-    `<div style="margin-top:12px;font-size:13px;line-height:1.5;color:#5b6570;">Aviso: por ahora los donativos no desgravan fiscalmente.</div>` +
-    `</td></tr></table></td></tr>` +
+    (ev.sinDonativo ? '' : apoyoHtml) +
     `<tr><td style="padding:20px 40px 4px 40px;font-size:16px;line-height:1.6;color:#1c2530;"><strong style="color:#0f2138;">Síguenos en Instagram</strong> para estar al día de los próximos encuentros: <a href="${ig}" style="color:#1f3a5f;font-weight:700;">@encuentrossiloe</a>.</td></tr>`;
   const html = marco_({
     preheader: intro,
@@ -471,7 +473,7 @@ function graciasCorreo_(ev, nombre) {
   const texto =
     `Hola, ${nombre}:\n\n${intro}\n\nNos ayudaría mucho conocer tus impresiones: qué te pareció, qué sentiste y qué mejorarías. Puedes contárnoslo aquí:\n${habla}\n\n` +
     `El encuentro no termina: puedes seguir caminando con nosotros en el itinerario «Hijos en el Hijo»:\n${continuidad}\n\n` +
-    `Si quieres ayudarnos a llevar los encuentros a más lugares, puedes hacer un donativo de la cantidad que quieras:\n${APOYA}\n(Aviso: por ahora los donativos no desgravan fiscalmente.)` +
+    (ev.sinDonativo ? '' : `Si quieres ayudarnos a llevar los encuentros a más lugares, puedes hacer un donativo de la cantidad que quieras:\n${APOYA}\n(Aviso: por ahora los donativos no desgravan fiscalmente.)`) +
     FIRMA;
   return { asunto, html, texto };
 }
