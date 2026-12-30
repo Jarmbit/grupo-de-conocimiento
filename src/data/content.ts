@@ -273,15 +273,6 @@ export interface EventItem {
 
 export const events: EventItem[] = [
   {
-    month: "Dic",
-    day: "11",
-    title: "Encuentro en Espinosa de los Monteros",
-    location: "Parroquia, Sancho García 9, Espinosa de los Monteros (Burgos) · 19:30h",
-    spots: "Vídeo Jesús de Nazaret, música en directo y picoteo al final",
-    image: "/images/events/encuentro-espinosa.jpg",
-    reserveUrl: "/reservar/espinosa",
-  },
-  {
     month: "Ene",
     day: "30",
     title: "Encuentro Siloé · Casa Ana",
@@ -305,6 +296,12 @@ export interface PastEvent {
 
 // Fotos y datos de encuentros ya celebrados. Añadir uno nuevo por cada evento pasado.
 export const pastEvents: PastEvent[] = [
+  {
+    title: "Encuentro en Espinosa de los Monteros",
+    location: "Parroquia, Sancho García 9, Espinosa de los Monteros (Burgos)",
+    date: "11 de diciembre de 2026",
+    photos: ["/images/eventos-pasados/espinosa/espinosa-cartel.jpg"],
+  },
   {
     title: "Costa Rica · El origen de la vida",
     location: "Condominio Las Palmas 32 y 33 (Costa Rica)",
