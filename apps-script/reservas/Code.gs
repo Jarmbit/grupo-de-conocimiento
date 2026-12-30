@@ -85,6 +85,17 @@ const EVENTOS = {
     mapa: 'https://www.google.com/maps/search/?api=1&query=Calle+Sancho+Garc%C3%ADa+9%2C+Espinosa+de+los+Monteros',
     resumen: 'vídeo Jesús de Nazaret, música en directo y picoteo para compartir al final',
   },
+  casaana: {
+    titulo: 'Encuentro Siloé en Casa Ana',
+    fecha: '2027-01-30',
+    cuando: 'sábado 30 de enero de 2027, 20:00 h',
+    lugar: 'C/ Piedras Vivas 255, Villafranca del Castillo, 28692 Madrid',
+    capacidad: 30, // provisional: ajústalo en Propiedades del script → CAPACIDAD_CASAANA
+    banner: 'https://encuentrossiloe.org/images/email/casaana-banner.jpg',
+    mapa: 'https://www.google.com/maps/search/?api=1&query=Calle+Piedras+Vivas+255%2C+Villafranca+del+Castillo',
+    casa: true, // encuentro en una casa: se pide traer algo para picar
+    resumen: 'la película Jesús de Nazaret, música en directo, diálogo y aperitivo',
+  },
 };
 
 const SITE = 'https://encuentrossiloe.org';

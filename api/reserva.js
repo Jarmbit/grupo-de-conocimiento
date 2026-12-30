@@ -6,7 +6,7 @@
 
 import { callScript } from "./_lib/script.js";
 
-const EVENTOS = new Set(["horche", "costarica", "jovenes", "razonable", "adultos", "burgos", "espinosa"]);
+const EVENTOS = new Set(["horche", "costarica", "jovenes", "razonable", "adultos", "burgos", "espinosa", "casaana"]);
 // Encuentros con el aforo completo: no se admiten reservas ni lista de espera (sí cancelaciones).
 const CERRADOS = new Set([]);
 // Encuentros ya celebrados: no se admiten reservas (sí cancelaciones de reservas antiguas).

@@ -281,6 +281,15 @@ export const events: EventItem[] = [
     image: "/images/events/encuentro-espinosa.jpg",
     reserveUrl: "/reservar/espinosa",
   },
+  {
+    month: "Ene",
+    day: "30",
+    title: "Encuentro Siloé · Casa Ana",
+    location: "C/ Piedras Vivas 255, Villafranca del Castillo (Madrid) · 20:00h",
+    spots: "Vídeo Jesús de Nazaret, música en directo, diálogo y aperitivo",
+    image: "/images/events/encuentro-casa-ana.jpg",
+    reserveUrl: "/reservar/casaana",
+  },
 ];
 
 export const showEventSpots = true;

@@ -1,0 +1,20 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Header from "../../components/Header.astro";
+import ReservaDirecta from "../../components/ReservaDirecta.astro";
+import Footer from "../../components/Footer.astro";
+---
+
+<Layout
+  title="Reservar plaza — Encuentro Siloé · Casa Ana"
+  description="Reserva tu plaza en el encuentro de Casa Ana (sábado 30 de enero de 2027, 20:00 h). Confirmación inmediata por correo."
+>
+  <Header />
+  <ReservaDirecta
+    evento="casaana"
+    titulo="Encuentro Siloé · Casa Ana"
+    cuando="Sábado 30 de enero de 2027 · 20:00 h"
+    lugar="C/ Piedras Vivas 255, Villafranca del Castillo (Madrid)"
+  />
+  <Footer />
+</Layout>
